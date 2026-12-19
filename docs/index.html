@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Write music in Ruby | clef</title>
+  <meta name="description" content="Lightweight Ruby toolkit for building small music scores, parsing a LilyPond-style syntax subset, and exporting PDF, SVG, or MIDI.">
+  <link rel="icon" href="./gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="./"><img src="./gem.svg" width="36" height="36" alt="">clef</a>
+    <a href="./reference/">Reference Guide</a><a href="https://github.com/ydah/clef">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main>
+  <div class="intro">
+    <h1>Write music in Ruby</h1>
+    <p>Lightweight Ruby toolkit for building small music scores, parsing a LilyPond-style syntax subset, and exporting PDF, SVG, or MIDI.</p>
+    <div class="actions">
+      <a class="primary" href="#start">Get started <span aria-hidden="true">→</span></a>
+      <a href="./reference/">Reference Guide</a>
+    </div>
+  </div>
+  <div class="start" id="start">
+    <section>
+      <h2>Quick start</h2>
+      <p>Install from RubyGems with Ruby ≥ 3.1.0.</p>
+      <pre><code>gem install clef</code></pre>
+      <a href="https://github.com/ydah/clef#requirements">Requirements on GitHub</a>
+      <a href="https://rubygems.org/gems/clef">Releases on RubyGems</a>
+    </section>
+    <section class="example">
+      <h2>Example <small>Ruby</small></h2>
+      <pre tabindex="0"><code>require "clef"
+
+score = Clef.score do
+  title "Twinkle Twinkle Little Star"
+  composer "Traditional"
+
+  staff :piano, clef: :treble do
+    key :c, :major
+    time 4, 4
+
+    play "c'4 c'4 g'4 g'4 | a'4 a'4 g'2 | f'4 f'4 e'4 e'4 | d'4 d'4 c'2"
+  end
+end
+
+score.to_pdf("twinkle.pdf")
+score.to_svg("twinkle.svg")
+score.to_midi("twinkle.mid")</code></pre>
+      <a href="https://github.com/ydah/clef#quick-start">View example on main <span aria-hidden="true">↗</span></a>
+    </section>
+  </div>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/clef">RubyGems</a>
+  <a href="https://github.com/ydah/clef#readme">README</a>
+  <a href="https://github.com/ydah/clef/issues">Issues</a>
+</footer>
+</body>
+</html>

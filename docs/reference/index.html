@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reference Guide | clef</title>
+  <meta name="description" content="Lightweight Ruby toolkit for building small music scores, parsing a LilyPond-style syntax subset, and exporting PDF, SVG, or MIDI.">
+  <link rel="icon" href="../gem.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header>
+  <nav aria-label="Project">
+    <a class="brand" href="../"><img src="../gem.svg" width="36" height="36" alt="">clef</a>
+    <a href="https://github.com/ydah/clef">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main class="manual">
+  <aside><details open><summary>On this page</summary>
+<a href="#requirements">Requirements</a>
+<a href="#quick-start">Quick Start</a>
+<a href="#dsl-essentials">DSL Essentials</a>
+<a href="#lilypond-style-input">LilyPond-Style Input</a>
+<a href="#plugins">Plugins</a>
+</details></aside>
+  <article>
+    <h1>Reference Guide</h1>
+    <p>Examples and options from the <a href="https://github.com/ydah/clef#readme">clef README on main</a>. Check the <a href="https://rubygems.org/gems/clef">published version</a> for release availability.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>Ruby 3.1 or newer</li>
+<li>Bundler for development</li>
+<li>Optional: <code>fonts/bravura/Bravura.otf</code> for higher quality PDF/SVG music glyphs</li>
+</ul>
+<h2 id="quick-start">Quick Start</h2>
+<pre><code class="language-ruby">require &quot;clef&quot;
+
+score = Clef.score do
+  title &quot;Twinkle Twinkle Little Star&quot;
+  composer &quot;Traditional&quot;
+
+  staff :piano, clef: :treble do
+    key :c, :major
+    time 4, 4
+
+    play &quot;c'4 c'4 g'4 g'4 | a'4 a'4 g'2 | f'4 f'4 e'4 e'4 | d'4 d'4 c'2&quot;
+  end
+end
+
+score.to_pdf(&quot;twinkle.pdf&quot;)
+score.to_svg(&quot;twinkle.svg&quot;)
+score.to_midi(&quot;twinkle.mid&quot;)
+</code></pre>
+<p><code>score.to_format(&quot;twinkle.svg&quot;)</code> chooses PDF, SVG, or MIDI from the file extension.</p>
+<h2 id="dsl-essentials">DSL Essentials</h2>
+<p>Use <code>Clef.score</code> with one or more <code>staff</code> blocks. Inside a staff you can set notation state and add music with <code>play</code>:</p>
+<pre><code class="language-ruby">score = Clef.score do
+  title &quot;Example&quot;
+  tempo beat_unit: :quarter, bpm: 96
+
+  staff :violin, clef: :treble do
+    key :d, :major
+    time 3, 4
+    instrument 40
+
+    play &quot;fis'4 g'4 a'4&quot;
+    lyrics :default, &quot;one two three&quot;
+  end
+end
+</code></pre>
+<p>Common <code>play</code> tokens:</p>
+<ul>
+<li>Notes: <code>c'4</code>, <code>fis'8</code>, <code>bes2</code></li>
+<li>Rests: <code>r4</code>, <code>r8</code></li>
+<li>Chords: <code>&lt;c' e' g'&gt;2</code></li>
+<li>Durations: <code>1</code>, <code>2</code>, <code>4</code>, <code>8</code>, <code>16</code>, with dotted values such as <code>4.</code></li>
+<li>Measure separators: <code>|</code></li>
+<li>Ties, slurs, articulations, and dynamics are supported in the lightweight DSL subset</li>
+</ul>
+<p>For multi-part scores, use multiple <code>staff</code> blocks or <code>staff_group</code>:</p>
+<pre><code class="language-ruby">score = Clef.score do
+  title &quot;Piano Sketch&quot;
+
+  staff_group :brace do
+    staff :right, clef: :treble do
+      key :c, :major
+      time 4, 4
+      play &quot;c''4 e''4 g''4 c'''4&quot;
+    end
+
+    staff :left, clef: :bass do
+      key :c, :major
+      time 4, 4
+      play &quot;c2 g,2&quot;
+    end
+  end
+end
+</code></pre>
+<h2 id="lilypond-style-input">LilyPond-Style Input</h2>
+<p>Clef can parse a practical subset of LilyPond-style input:</p>
+<pre><code class="language-ruby">parser = Clef::Parser::LilypondParser.new
+score = parser.parse(&lt;&lt;~'LILYPOND')
+  \tempo 4 = 96
+  \new Staff {
+    \clef treble
+    \key c \major
+    \time 4/4
+    { c'4 d'4 e'4 f'4 | }
+  }
+LILYPOND
+
+warn parser.warnings.join(&quot;\n&quot;) unless parser.warnings.empty?
+</code></pre>
+<p>The importer supports tempo, staves, staff groups, clefs, key and time signatures, notes, rests, chords, a small relative pitch subset, simultaneous voices, dynamics, articulations, ties, slurs, beams, and measure splitting. Unsupported commands are skipped and reported as warnings with source locations.</p>
+<h2 id="plugins">Plugins</h2>
+<p>Plugins can inspect or modify scores before rendering, and can observe rendering lifecycle events:</p>
+<pre><code class="language-ruby">class PreparedFlagPlugin &lt; Clef::Plugins::Base
+  def on_before_layout(score)
+    score.set_metadata(:prepared, true)
+  end
+end
+
+Clef.plugins.register(PreparedFlagPlugin)
+</code></pre>
+<p>Common hooks are <code>on_before_layout</code>, <code>on_after_layout</code>, <code>on_before_render</code>, <code>on_after_render</code>, <code>on_after_parse</code>, <code>on_before_midi</code>, and <code>register_glyphs</code>.</p>
+  </article>
+</main>
+<footer>
+  <a href="https://rubygems.org/gems/clef">RubyGems</a>
+  <a href="https://github.com/ydah/clef#readme">README</a>
+  <a href="https://github.com/ydah/clef/issues">Issues</a>
+</footer>
+</body>
+</html>
